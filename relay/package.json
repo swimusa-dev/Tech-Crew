@@ -1,0 +1,11 @@
+{
+  "name": "swim-usa-tech-crew-relay",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "dist/functions/*.js",
+  "engines": { "node": ">=22" },
+  "scripts": { "build": "tsc -p tsconfig.build.json", "start": "func start" },
+  "dependencies": { "@azure/functions": "4.7.2", "jose": "6.1.0" },
+  "devDependencies": { "typescript": "5.9.3", "@types/node": "22.15.3" }
+}

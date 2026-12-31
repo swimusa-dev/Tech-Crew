@@ -1,0 +1,14 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "TEAMS_BOT_APP_ID": "",
+    "TEAMS_TENANT_ID": "",
+    "TECH_CREW_APP_URL": "",
+    "DATABRICKS_HOST": "",
+    "RELAY_SP_CLIENT_ID": "",
+    "RELAY_SP_CLIENT_SECRET": "use a Key Vault reference, never a value in a file",
+    "RELAY_HMAC_SECRET": "use a Key Vault reference, never a value in a file"
+  }
+}

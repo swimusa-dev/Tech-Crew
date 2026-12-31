@@ -1,0 +1,105 @@
+# Swim USA Tech Crew: Databricks bundle with separate test and production targets.
+# No secret values belong in this file. Secrets live in the app's own secret scope.
+bundle:
+  name: swim-usa-tech-crew
+
+variables:
+  workspace_host:
+    description: Workspace URL, for example https://adb-1234567890123456.7.azuredatabricks.net
+  lakebase_branch:
+    description: Lakebase branch resource name, projects/<project>/branches/<branch>
+  lakebase_database:
+    description: Lakebase database resource name, projects/<project>/branches/<branch>/databases/<database>
+  secret_scope:
+    description: Secret scope used only by this app
+    default: swim-usa-tech-crew-test
+  model_endpoint:
+    description: Model serving endpoint name
+  graph_tenant_id:
+    description: Swim USA Microsoft Entra tenant ID
+  graph_client_id:
+    description: Entra app registration (client) ID for mail
+  teams_bot_app_id:
+    description: Entra app ID of the Swim USA Tech Crew Teams app
+  test_mailbox_a:
+    description: Test user mailbox
+  test_mailbox_b:
+    description: Test shared mailbox
+  denied_mailbox:
+    description: Any mailbox the app must NOT reach, used to prove the refusal
+  phase0_operators:
+    description: Comma-separated emails allowed to run Phase 0 checks
+  ninjaone_base_url:
+    description: NinjaOne instance URL
+  ninjaone_client_id:
+    description: NinjaOne API client ID
+  ninjaone_article_path:
+    description: API path of one NinjaOne Docs article
+    default: ""
+  ninjaone_attachment_path:
+    description: API path of one ticket attachment
+    default: ""
+
+workspace:
+  host: ${var.workspace_host}
+
+sync:
+  exclude:
+    - relay/**
+    - tests/**
+    - docs/**
+    - .github/**
+
+resources:
+  apps:
+    tech_crew:
+      name: swim-usa-tech-crew-${bundle.target}
+      description: Swim USA Tech Crew, the app for IT support tickets
+      source_code_path: .
+      compute_size: MEDIUM
+      config:
+        command: ["node", "build/server.mjs"]
+        env:
+          - { name: TECH_CREW_ENV, value: "${bundle.target}" }
+          - { name: LAKEBASE_ENDPOINT, value_from: postgres }
+          - { name: MODEL_ENDPOINT_NAME, value_from: model }
+          - { name: GRAPH_CLIENT_SECRET, value_from: graph-client-secret }
+          - { name: TEAMS_BOT_SECRET, value_from: teams-bot-secret }
+          - { name: RELAY_HMAC_SECRET, value_from: relay-hmac-secret }
+          - { name: NINJAONE_CLIENT_SECRET, value_from: ninjaone-client-secret }
+          - { name: GRAPH_TENANT_ID, value: "${var.graph_tenant_id}" }
+          - { name: GRAPH_CLIENT_ID, value: "${var.graph_client_id}" }
+          - { name: TEAMS_BOT_APP_ID, value: "${var.teams_bot_app_id}" }
+          - { name: TEST_MAILBOX_A, value: "${var.test_mailbox_a}" }
+          - { name: TEST_MAILBOX_B, value: "${var.test_mailbox_b}" }
+          - { name: DENIED_MAILBOX, value: "${var.denied_mailbox}" }
+          - { name: EMAIL_ALLOW_LIST, value: "${var.test_mailbox_a},${var.test_mailbox_b}" }
+          - { name: PHASE0_OPERATORS, value: "${var.phase0_operators}" }
+          - { name: NINJAONE_BASE_URL, value: "${var.ninjaone_base_url}" }
+          - { name: NINJAONE_CLIENT_ID, value: "${var.ninjaone_client_id}" }
+          - { name: NINJAONE_ARTICLE_PATH, value: "${var.ninjaone_article_path}" }
+          - { name: NINJAONE_ATTACHMENT_PATH, value: "${var.ninjaone_attachment_path}" }
+      resources:
+        - name: postgres
+          postgres:
+            branch: ${var.lakebase_branch}
+            database: ${var.lakebase_database}
+            permission: CAN_CONNECT_AND_CREATE
+        - name: model
+          serving_endpoint: { name: "${var.model_endpoint}", permission: CAN_QUERY }
+        - name: graph-client-secret
+          secret: { scope: "${var.secret_scope}", key: graph-client-secret, permission: READ }
+        - name: teams-bot-secret
+          secret: { scope: "${var.secret_scope}", key: teams-bot-secret, permission: READ }
+        - name: relay-hmac-secret
+          secret: { scope: "${var.secret_scope}", key: relay-hmac-secret, permission: READ }
+        - name: ninjaone-client-secret
+          secret: { scope: "${var.secret_scope}", key: ninjaone-client-secret, permission: READ }
+
+targets:
+  test:
+    default: true
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+  # The production target is added in Phase 4. Phase 0 to 3 deploy to test only.

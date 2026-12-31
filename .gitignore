@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+client/dist/
+.env
+.env.*
+!.env.example
+.DS_Store
+.databricks/
+test-results/
+playwright-report/
+relay/local.settings.json
+*.tsbuildinfo

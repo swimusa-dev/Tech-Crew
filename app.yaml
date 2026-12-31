@@ -1,0 +1,4 @@
+# Used when the app is deployed without the bundle. databricks.yml holds the same settings.
+command:
+  - node
+  - build/server.mjs

@@ -1,0 +1,74 @@
+# Swim USA Tech Crew: Phase 0 plan and results
+
+Updated December 31, 2026. Phase 1 does not start until Dave Christy confirms these results.
+
+## Checks
+
+Each check has a "Run check" button on the Phase 0 page of the deployed test app. A run stores its result,
+who ran it, and when. Only the people listed in `phase0_operators` can run a check.
+
+| # | Check | How it is proven | Status |
+| --- | --- | --- | --- |
+| 1 | Sample React app deploys from the repository, signs in a Swim USA user, and reads and writes Lakebase | Deploy the bundle to the test target. The page shows the signed-in email from Databricks, writes a row to Lakebase, and reads it back | Built. Waiting on Databricks setup |
+| 2 | The app's identity reads and sends from both test mailboxes, and is refused on any other mailbox | Reads each Inbox, sends A to B and B to A and waits for both to arrive, then tries to read and to create a draft in a third mailbox and expects HTTP 403 on both | Built. Waiting on Entra and mailbox setup |
+| 3 | A 20 MB file sends from a shared mailbox and arrives intact | Sends 20 MB of random bytes from the shared test mailbox with an upload session, downloads it at the other mailbox, and compares SHA-256 hashes | Built. Waiting on Entra and mailbox setup |
+| 4 | A Teams message reaches the app through the relay, and the app replies in the same chat | A person messages the app in Teams. The relay checks Microsoft's token and the tenant, queues the message, and passes it to the app, which replies in the same chat and records the result | Built. Waiting on Azure and Teams setup |
+| 5 | The app posts a test alert to a group chat without a person's account | The app is added to the test chat, then posts with its own identity | Built. Waiting on Azure and Teams setup |
+| 6 | One NinjaOne Docs article and one ticket attachment download through the API | Signs in with the read-only client and downloads both paths. If either fails, the fallback is recorded here | Built. Waiting on NinjaOne client and the two API paths |
+| 7 | A model endpoint in East US returns valid JSON for ten sample emails | Sends the ten emails in `samples/emails` with the app's own identity and checks each reply against the fixed format and the allowed areas and priorities | Built. Waiting on a model endpoint |
+| 8 | Two running copies of the app process 100 queued jobs, each exactly once | Local proof: two worker processes, 100 jobs, the lease holder stopped part way through. Repeated on Lakebase with two copies running | Proven locally. Lakebase run waits on check 1 |
+
+## Results so far
+
+Check 8, local Postgres 16, December 31, 2026 (`npm run phase0:jobs`, also in `tests/worker.test.ts`):
+
+| Run | Jobs | Effects | Duplicates | Split between copies | Extra attempts |
+| --- | --- | --- | --- | --- | --- |
+| Lease holder stopped cleanly at 40 jobs | 100 | 100 | 0 | 42 and 58 | 0 |
+| Lease holder killed at 40 jobs | 100 | 100 | 0 | 40 and 60 | 1 |
+
+After a hard kill, the one job that was in flight runs a second time. Its first run never committed, so
+its effect still happens once. This is why every job's database work commits in the same transaction that
+marks the job done, and why outside effects such as email will need the outbox and a unique key in Phase 1.
+
+Local Postgres is version 16 and Lakebase is version 18, so the Lakebase run is still needed.
+
+Nothing else has been run against a real service yet. The code for checks 1 to 7 passes type checks and
+tests with the outside services absent, which proves the wiring and the refusals, not the connections.
+
+## Choices made in Phase 0, for review
+
+- **Teams toolkit.** The Phase 0 probes call the Teams service directly over HTTPS instead of using
+  Microsoft's Teams SDK for TypeScript. The SDK expects to receive Teams calls itself, and here the relay
+  receives them. Whether the SDK fits behind the relay is a Phase 6 decision.
+- **Relay signature.** The relay signs each message it passes on with a shared secret from the secret scope,
+  in addition to the Databricks token. The app rejects unsigned, changed, or old messages.
+- **Phase 0 operators.** Until the staff table exists in Phase 1, a short list of emails in the bundle
+  controls who can run checks.
+- **Sample emails.** The ten emails are written for the test and contain no real ticket text.
+
+## Setup items
+
+Never paste a key or secret into a chat, a ticket, or this repository. Put each one straight into the
+secret scope with `databricks secrets put-secret`, which prompts for the value.
+
+| # | Item | What to provide to the bundle | Needed for checks |
+| --- | --- | --- | --- |
+| 1 | Databricks workspace in Azure East US, with permission to create apps, a Lakebase project, a secret scope, and a model endpoint | Workspace URL | 1, 7, 8 |
+| 2 | Lakebase Autoscaling project (Postgres 18) with a test branch and database | Branch and database resource names | 1, 8 |
+| 3 | Secret scope `swim-usa-tech-crew-test`, used only by this app | Keys: `graph-client-secret`, `teams-bot-secret`, `relay-hmac-secret`, `ninjaone-client-secret` | 2 to 6 |
+| 4 | Model serving endpoint in East US | Endpoint name | 7 |
+| 5 | Entra app registration for mail, with Exchange Online application RBAC scoped to the two test mailboxes, and no mail permissions granted in Entra | Tenant ID, client ID | 2, 3 |
+| 6 | Two test mailboxes, one of them a shared mailbox, plus the address of one mailbox the app must not reach | Three addresses | 2, 3 |
+| 7 | Azure subscription for the relay Function and its storage queue | Subscription and resource group | 4, 5 |
+| 8 | Entra app registration and Azure Bot resource for the Teams app, permission to upload the Swim USA Tech Crew app, and a test group chat | Bot app ID | 4, 5 |
+| 9 | Databricks service principal for the relay, with permission to use the app | Client ID (secret goes to the Function's Key Vault) | 4 |
+| 10 | NinjaOne API client, machine-to-machine, monitoring scope, read-only, plus access to the full API reference | Instance URL, client ID, and the two API paths once known | 6 |
+| 11 | A way to deploy and to reach these services, see below | Decision | all |
+
+## How deployment and live checks will run
+
+The Claude Code cloud session that wrote this code cannot reach Databricks, Microsoft Graph, Teams, or
+NinjaOne. Its network allows only package registries and GitHub. The live checks do not need it to: they
+run inside the deployed app, with the app's own identity, which is the identity the requirements ask to
+prove. What still needs a path is the deployment itself. The options are in the pull request description.
