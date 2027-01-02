@@ -55,6 +55,8 @@ describe("relay signature", () => {
   it("rejects a changed body, a wrong secret, an old message, and missing parts", () => {
     expect(verifyRelaySignature("secret", String(now), body + " ", sig, now)).toBe(false);
     expect(verifyRelaySignature("other", String(now), body, sig, now)).toBe(false);
+    // No secret configured (Teams setup not done yet): nothing is accepted, even a signature made with an empty secret.
+    expect(verifyRelaySignature("", String(now), body, signRelayBody("", String(now), body), now)).toBe(false);
     expect(verifyRelaySignature("secret", String(now), body, sig, now + 6 * 60_000)).toBe(false);
     expect(verifyRelaySignature("secret", undefined, body, sig, now)).toBe(false);
     expect(verifyRelaySignature("secret", String(now), body, undefined, now)).toBe(false);

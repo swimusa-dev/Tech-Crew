@@ -19,8 +19,6 @@ variables:
     description: Swim USA Microsoft Entra tenant ID
   graph_client_id:
     description: Entra app registration (client) ID for mail
-  teams_bot_app_id:
-    description: Entra app ID of the Swim USA Tech Crew Teams app
   test_mailbox_a:
     description: Test user mailbox
   test_mailbox_b:
@@ -29,16 +27,6 @@ variables:
     description: Any mailbox the app must NOT reach, used to prove the refusal
   phase0_operators:
     description: Comma-separated emails allowed to run Phase 0 checks
-  ninjaone_base_url:
-    description: NinjaOne instance URL
-  ninjaone_client_id:
-    description: NinjaOne API client ID
-  ninjaone_article_path:
-    description: API path of one NinjaOne Docs article
-    default: ""
-  ninjaone_attachment_path:
-    description: API path of one ticket attachment
-    default: ""
 
 workspace:
   host: ${var.workspace_host}
@@ -64,21 +52,15 @@ resources:
           - { name: LAKEBASE_ENDPOINT, value_from: postgres }
           - { name: MODEL_ENDPOINT_NAME, value_from: model }
           - { name: GRAPH_CLIENT_SECRET, value_from: graph-client-secret }
-          - { name: TEAMS_BOT_SECRET, value_from: teams-bot-secret }
-          - { name: RELAY_HMAC_SECRET, value_from: relay-hmac-secret }
-          - { name: NINJAONE_CLIENT_SECRET, value_from: ninjaone-client-secret }
           - { name: GRAPH_TENANT_ID, value: "${var.graph_tenant_id}" }
           - { name: GRAPH_CLIENT_ID, value: "${var.graph_client_id}" }
-          - { name: TEAMS_BOT_APP_ID, value: "${var.teams_bot_app_id}" }
           - { name: TEST_MAILBOX_A, value: "${var.test_mailbox_a}" }
           - { name: TEST_MAILBOX_B, value: "${var.test_mailbox_b}" }
           - { name: DENIED_MAILBOX, value: "${var.denied_mailbox}" }
           - { name: EMAIL_ALLOW_LIST, value: "${var.test_mailbox_a},${var.test_mailbox_b}" }
           - { name: PHASE0_OPERATORS, value: "${var.phase0_operators}" }
-          - { name: NINJAONE_BASE_URL, value: "${var.ninjaone_base_url}" }
-          - { name: NINJAONE_CLIENT_ID, value: "${var.ninjaone_client_id}" }
-          - { name: NINJAONE_ARTICLE_PATH, value: "${var.ninjaone_article_path}" }
-          - { name: NINJAONE_ATTACHMENT_PATH, value: "${var.ninjaone_attachment_path}" }
+      # Teams (setup items 7 to 9) and NinjaOne (item 10) settings and secrets are added here when
+      # those items are done. Until then checks 4, 5, and 6 report that they are waiting on setup.
       resources:
         - name: postgres
           postgres:
@@ -89,12 +71,6 @@ resources:
           serving_endpoint: { name: "${var.model_endpoint}", permission: CAN_QUERY }
         - name: graph-client-secret
           secret: { scope: "${var.secret_scope}", key: graph-client-secret, permission: READ }
-        - name: teams-bot-secret
-          secret: { scope: "${var.secret_scope}", key: teams-bot-secret, permission: READ }
-        - name: relay-hmac-secret
-          secret: { scope: "${var.secret_scope}", key: relay-hmac-secret, permission: READ }
-        - name: ninjaone-client-secret
-          secret: { scope: "${var.secret_scope}", key: ninjaone-client-secret, permission: READ }
 
 targets:
   test:
@@ -110,6 +86,7 @@ targets:
       test_mailbox_a: techcrew-test-a@swimusa.com
       test_mailbox_b: techcrew-test-b@swimusa.com
       denied_mailbox: dchristy@swimusa.com
+      phase0_operators: david-admin@swimusa.com,dchristy@swimusa.com
     workspace:
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
   # The production target is added in Phase 4. Phase 0 to 3 deploy to test only.
