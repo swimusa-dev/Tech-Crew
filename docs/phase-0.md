@@ -72,6 +72,8 @@ secret scope with `databricks secrets put-secret`, which prompts for the value.
 | --- | --- | --- |
 | 1. Databricks workspace | Done. `https://adb-4067540067618844.4.azuredatabricks.net`, East US, CLI 1.34.0, signed in as a workspace admin | January 2, 2027 |
 | 2. Lakebase project | Done. Project `swim-usa-tech-crew`, Postgres 18, 0.5 to 1 CU. Branches `production` (default) and `test` (no expiry). Test database `databricks-postgres`, read-write endpoint `primary` | January 2, 2027 |
+| 3. Secret scope | Done. `swim-usa-tech-crew-test` exists and is empty | January 2, 2027 |
+| 4. Model endpoint | In progress. `databricks-claude-haiku-5-5` is available. It rejects the `temperature` setting, so the app no longer sends it. Its error names the model `global.anthropic.claude-haiku-5-5`, which suggests requests are routed globally and not served from East US. Open question for Dave Christy before Phase 2 | January 2, 2027 |
 
 To do before launch (Phase 4): the project keeps 7 days of restore history. Raise it to 30 days (SR-6).
 

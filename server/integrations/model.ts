@@ -16,8 +16,8 @@ export async function chat(config: Config, system: string, user: string, timeout
         { role: "system", content: system },
         { role: "user", content: user },
       ],
+      // No temperature: the hosted Claude Haiku 5.5 endpoint rejects that setting (found in Phase 0).
       max_tokens: 300,
-      temperature: 0,
     }),
     signal: AbortSignal.timeout(timeoutMs),
   });
