@@ -66,6 +66,15 @@ secret scope with `databricks secrets put-secret`, which prompts for the value.
 | 10 | NinjaOne API client, machine-to-machine, monitoring scope, read-only, plus access to the full API reference | Instance URL, client ID, and the two API paths once known | 6 |
 | 11 | A way to deploy and to reach these services, see below | Decision | all |
 
+## Setup progress
+
+| Item | Result | Date |
+| --- | --- | --- |
+| 1. Databricks workspace | Done. `https://adb-4067540067618844.4.azuredatabricks.net`, East US, CLI 1.34.0, signed in as a workspace admin | January 2, 2027 |
+| 2. Lakebase project | Done. Project `swim-usa-tech-crew`, Postgres 18, 0.5 to 1 CU. Branches `production` (default) and `test` (no expiry). Test database `databricks-postgres`, read-write endpoint `primary` | January 2, 2027 |
+
+To do before launch (Phase 4): the project keeps 7 days of restore history. Raise it to 30 days (SR-6).
+
 ## How deployment and live checks will run
 
 The Claude Code cloud session that wrote this code cannot reach Databricks, Microsoft Graph, Teams, or
