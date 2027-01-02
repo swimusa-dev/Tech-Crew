@@ -23,6 +23,9 @@ variables:
     description: Test shared mailbox
   denied_mailbox:
     description: Any mailbox the app must NOT reach, used to prove the refusal
+  app_instances:
+    description: How many copies of the app run. Phase 0 check 8 needs 2 for one run. Each copy is billed.
+    default: 1
   phase0_operators:
     description: Comma-separated emails allowed to run Phase 0 checks
 
@@ -40,6 +43,8 @@ resources:
       description: Swim USA Tech Crew, the app for IT support tickets
       source_code_path: .
       compute_size: MEDIUM
+      compute_min_instances: ${var.app_instances}
+      compute_max_instances: ${var.app_instances}
       config:
         command: ["node", "build/server.mjs"]
         env:
