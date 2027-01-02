@@ -16,7 +16,7 @@ who ran it, and when. Only the people listed in `phase0_operators` can run a che
 | 5 | The app posts a test alert to a group chat without a person's account | The app is added to the test chat, then posts with its own identity | Built. Waiting on Azure and Teams setup |
 | 6 | One NinjaOne Docs article and one ticket attachment download through the API | Signs in with the read-only client and downloads both paths. If either fails, the fallback is recorded here | Built. Waiting on NinjaOne client and the two API paths |
 | 7 | A model endpoint in East US returns valid JSON for ten sample emails | Sends the ten emails in `samples/emails` with the app's own identity and checks each reply against the fixed format and the allowed areas and priorities | **Passed** on the test target, January 2, 2027, after the fix: 10 of 10 on two runs in a row, as reported by Dave Christy. The first run, before the fix, was 9 of 10. See the note below the results |
-| 8 | Two running copies of the app process 100 queued jobs, each exactly once | Local proof: two worker processes, 100 jobs, the lease holder stopped part way through. Repeated on Lakebase with two copies running | Proven locally. On Lakebase, January 2, 2027, 10:56 AM Eastern: 100 jobs, 100 effects, no duplicates, no retries, but with one copy of the app running. The two-copy run on Lakebase is still needed |
+| 8 | Two running copies of the app process 100 queued jobs, each exactly once | Local proof: two worker processes, 100 jobs, the lease holder stopped part way through. Repeated on Lakebase with two copies running | **Passed** on the test target, January 2, 2027, 11:33 AM Eastern: 100 jobs, 100 effects, no duplicates, no retries, with 2 copies of the app running. See the note below the results |
 
 ## Results so far
 
@@ -93,6 +93,12 @@ that the model reasons before harder emails and the reasoning used up the token 
 likely, not confirmed, because the app does not store reply text. The fix reads only the text parts of a reply, raises the
 limit to 2,000 tokens, reports a cut-off reply as such, and records the shape of any bad reply without its words.
 For Phase 2: reasoning adds cost and time per email, so measure it when the model is chosen.
+
+Check 8 on the test target: the app ran with two instances for this one run (`--var="app_instances=2"`, approved by
+Dave Christy). One copy did all 100 jobs and the other stood by. That is the design working: the database lease lets one
+copy run the worker at a time (requirement "One worker at a time"), so the second copy did not touch the jobs. What this
+run did not exercise is the hand-over of the lease from one copy to the other part way through a batch. That is proven
+on local Postgres only, with both a clean stop and a hard kill of the lease holder (table above).
 
 To do before launch (Phase 4): the project keeps 7 days of restore history. Raise it to 30 days (SR-6).
 
