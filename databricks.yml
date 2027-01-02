@@ -4,8 +4,6 @@ bundle:
   name: swim-usa-tech-crew
 
 variables:
-  workspace_host:
-    description: Workspace URL, for example https://adb-1234567890123456.7.azuredatabricks.net
   lakebase_branch:
     description: Lakebase branch resource name, projects/<project>/branches/<branch>
   lakebase_database:
@@ -27,9 +25,6 @@ variables:
     description: Any mailbox the app must NOT reach, used to prove the refusal
   phase0_operators:
     description: Comma-separated emails allowed to run Phase 0 checks
-
-workspace:
-  host: ${var.workspace_host}
 
 sync:
   exclude:
@@ -77,7 +72,6 @@ targets:
     default: true
     mode: production
     variables:
-      workspace_host: https://adb-4067540067618844.4.azuredatabricks.net
       lakebase_branch: projects/swim-usa-tech-crew/branches/test
       lakebase_database: projects/swim-usa-tech-crew/branches/test/databases/databricks-postgres
       model_endpoint: databricks-claude-haiku-5-5
@@ -88,5 +82,7 @@ targets:
       denied_mailbox: dchristy@swimusa.com
       phase0_operators: david-admin@swimusa.com,dchristy@swimusa.com
     workspace:
+      # The host is written out here: bundles cannot take it from a variable.
+      host: https://adb-4067540067618844.4.azuredatabricks.net
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
   # The production target is added in Phase 4. Phase 0 to 3 deploy to test only.
