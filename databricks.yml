@@ -104,6 +104,7 @@ targets:
       workspace_host: https://adb-4067540067618844.4.azuredatabricks.net
       lakebase_branch: projects/swim-usa-tech-crew/branches/test
       lakebase_database: projects/swim-usa-tech-crew/branches/test/databases/databricks-postgres
+      model_endpoint: databricks-claude-haiku-5-5
     workspace:
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
   # The production target is added in Phase 4. Phase 0 to 3 deploy to test only.
