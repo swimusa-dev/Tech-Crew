@@ -77,6 +77,10 @@ secret scope with `databricks secrets put-secret`, which prompts for the value.
 | 5. Mail identity | Done. Entra app `Swim USA Tech Crew Test` (client ID `60fb592f-825e-4dfe-95b9-8ff72499b2c8`), with no mail permissions granted in Entra. Exchange scope `Tech Crew Test Mailboxes` (custom attribute 9 equals `TechCrewTest`) and role assignment `Tech Crew Test Mail` (`Application Mail Full Access`: read, write, and send mail). Exchange's own test shows both test mailboxes in scope and `dchristy@swimusa.com` out of scope. Client secret stored as `graph-client-secret` (reported by Dave Christy; key listing not yet seen). It expires about July 1, 2027 and must be replaced before then | January 2, 2027 |
 | 6. Test mailboxes | Done. Shared mailboxes `techcrew-test-a@swimusa.com` and `techcrew-test-b@swimusa.com`, both tagged `TechCrewTest` in custom attribute 9 (empty before this). The mailbox the app must not reach is `dchristy@swimusa.com`. Done before item 5 because the access scope needs the mailboxes to exist | January 2, 2027 |
 
+Deployment: Dave Christy runs `databricks bundle deploy` from a Swim USA machine (decided January 2, 2027).
+Operators for the Phase 0 checks: `david-admin@swimusa.com` and `dchristy@swimusa.com`.
+The test target first deploys with the mail secret only. Teams and NinjaOne settings join the bundle when setup items 7 to 10 are done.
+
 To do before launch (Phase 4): the project keeps 7 days of restore history. Raise it to 30 days (SR-6).
 
 ## How deployment and live checks will run
