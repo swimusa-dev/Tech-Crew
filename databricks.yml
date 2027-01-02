@@ -84,5 +84,7 @@ targets:
     workspace:
       # The host is written out here: bundles cannot take it from a variable.
       host: https://adb-4067540067618844.4.azuredatabricks.net
-      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+      # Under the deploying user's own folder, not /Workspace/Shared: every workspace user can write
+      # to Shared, and whoever can change the app's files can run code with the app's access.
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
   # The production target is added in Phase 4. Phase 0 to 3 deploy to test only.
