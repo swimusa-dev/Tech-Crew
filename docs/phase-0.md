@@ -9,13 +9,13 @@ who ran it, and when. Only the people listed in `phase0_operators` can run a che
 
 | # | Check | How it is proven | Status |
 | --- | --- | --- | --- |
-| 1 | Sample React app deploys from the repository, signs in a Swim USA user, and reads and writes Lakebase | Deploy the bundle to the test target. The page shows the signed-in email from Databricks, writes a row to Lakebase, and reads it back | Built. Waiting on Databricks setup |
-| 2 | The app's identity reads and sends from both test mailboxes, and is refused on any other mailbox | Reads each Inbox, sends A to B and B to A and waits for both to arrive, then tries to read and to create a draft in a third mailbox and expects HTTP 403 on both | Built. Waiting on Entra and mailbox setup |
-| 3 | A 20 MB file sends from a shared mailbox and arrives intact | Sends 20 MB of random bytes from the shared test mailbox with an upload session, downloads it at the other mailbox, and compares SHA-256 hashes | Built. Waiting on Entra and mailbox setup |
+| 1 | Sample React app deploys from the repository, signs in a Swim USA user, and reads and writes Lakebase | Deploy the bundle to the test target. The page shows the signed-in email from Databricks, writes a row to Lakebase, and reads it back | **Passed** on the test target, January 2, 2027, 10:51 AM Eastern. Signed in as `david-admin@swimusa.com`, wrote and read row 1 |
+| 2 | The app's identity reads and sends from both test mailboxes, and is refused on any other mailbox | Reads each Inbox, sends A to B and B to A and waits for both to arrive, then tries to read and to create a draft in a third mailbox and expects HTTP 403 on both | **Passed** on the test target, January 2, 2027, 10:51 AM Eastern. Read and sent from both test mailboxes, refused with HTTP 403 on the other mailbox |
+| 3 | A 20 MB file sends from a shared mailbox and arrives intact | Sends 20 MB of random bytes from the shared test mailbox with an upload session, downloads it at the other mailbox, and compares SHA-256 hashes | **Passed** on the test target, January 2, 2027, 10:52 AM Eastern. The 20 MB file arrived with a matching SHA-256 hash |
 | 4 | A Teams message reaches the app through the relay, and the app replies in the same chat | A person messages the app in Teams. The relay checks Microsoft's token and the tenant, queues the message, and passes it to the app, which replies in the same chat and records the result | Built. Waiting on Azure and Teams setup |
 | 5 | The app posts a test alert to a group chat without a person's account | The app is added to the test chat, then posts with its own identity | Built. Waiting on Azure and Teams setup |
 | 6 | One NinjaOne Docs article and one ticket attachment download through the API | Signs in with the read-only client and downloads both paths. If either fails, the fallback is recorded here | Built. Waiting on NinjaOne client and the two API paths |
-| 7 | A model endpoint in East US returns valid JSON for ten sample emails | Sends the ten emails in `samples/emails` with the app's own identity and checks each reply against the fixed format and the allowed areas and priorities | Built. Waiting on a model endpoint |
+| 7 | A model endpoint in East US returns valid JSON for ten sample emails | Sends the ten emails in `samples/emails` with the app's own identity and checks each reply against the fixed format and the allowed areas and priorities | Built. Endpoint chosen (setup item 4). Not yet run on the test target |
 | 8 | Two running copies of the app process 100 queued jobs, each exactly once | Local proof: two worker processes, 100 jobs, the lease holder stopped part way through. Repeated on Lakebase with two copies running | Proven locally. Lakebase run waits on check 1 |
 
 ## Results so far
@@ -80,6 +80,10 @@ secret scope with `databricks secrets put-secret`, which prompts for the value.
 Deployment: Dave Christy runs `databricks bundle deploy` from a Swim USA machine (decided January 2, 2027).
 Operators for the Phase 0 checks: `david-admin@swimusa.com` and `dchristy@swimusa.com`.
 The test target first deploys with the mail secret only. Teams and NinjaOne settings join the bundle when setup items 7 to 10 are done.
+
+First deploy: January 2, 2027, by Dave Christy with `databricks bundle deploy` and `databricks bundle run tech_crew`.
+App `swim-usa-tech-crew-test` at `https://swim-usa-tech-crew-test-4067540067618844.4.azure.databricksapps.com`.
+Checks 1, 2, and 3 passed on it. Email access and Lakebase both work, so the Phase 0 stop point is cleared.
 
 To do before launch (Phase 4): the project keeps 7 days of restore history. Raise it to 30 days (SR-6).
 
