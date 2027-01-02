@@ -1,3 +1,4 @@
+import { replyShape } from "../../core/model-reply.ts";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Db } from "../db.ts";
@@ -175,8 +176,10 @@ export const CHECKS: Check[] = [
       for (const sample of samples) {
         const started = Date.now();
         try {
-          const parsed = parseTriageOutput(await chat(config, system, `Subject: ${sample.subject}\n\n${sample.body}`));
-          rows.push({ id: sample.id, ms: Date.now() - started, ...(parsed.ok ? { valid: true, ...parsed.value } : { valid: false, error: parsed.error }) });
+          const reply = await chat(config, system, `Subject: ${sample.subject}\n\n${sample.body}`);
+          const parsed = parseTriageOutput(reply);
+          // A bad reply is described by its shape only. Its words are never stored.
+          rows.push({ id: sample.id, ms: Date.now() - started, ...(parsed.ok ? { valid: true, ...parsed.value } : { valid: false, error: parsed.error, shape: replyShape(reply) }) });
         } catch (err) {
           rows.push({ id: sample.id, ms: Date.now() - started, valid: false, error: (err as Error).message });
         }

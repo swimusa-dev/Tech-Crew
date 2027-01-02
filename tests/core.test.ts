@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isExhausted, retryDelaySeconds } from "../core/backoff.ts";
 import { assertAllowedRecipients, blockedRecipients } from "../core/email-guard.ts";
+import { replyShape, replyText } from "../core/model-reply.ts";
 import { signRelayBody, verifyRelaySignature } from "../core/relay-signature.ts";
 import { parseTriageOutput } from "../core/triage-output.ts";
 import { isTeamsServiceUrl } from "../server/integrations/teams.ts";
@@ -78,5 +79,31 @@ describe("worker retries", () => {
     expect([1, 2, 3, 4].map(retryDelaySeconds)).toEqual([30, 120, 600, 1800]);
     expect(isExhausted(4)).toBe(false);
     expect(isExhausted(5)).toBe(true);
+  });
+});
+
+describe("model reply text", () => {
+  const answer = '{"area":"Shopify","priority":"High","sensitive":false,"reason":"Orders are not syncing.","confidence":0.85}';
+  const parts = [{ type: "reasoning", summary: [{ type: "summary_text", text: "", signature: "abc" }] }, { type: "text", text: answer }];
+
+  it("returns a plain string reply as it is", () => {
+    expect(replyText(answer)).toBe(answer);
+  });
+  it("keeps only the text parts when the model reasoned first", () => {
+    expect(replyText(parts)).toBe(answer);
+  });
+  it("reads a list of parts that arrived as one string of JSON (seen from Claude Haiku 5.5 in Phase 0)", () => {
+    expect(replyText(JSON.stringify(parts))).toBe(answer);
+  });
+  it("never returns reasoning as the answer", () => {
+    expect(replyText([{ type: "reasoning", text: "thinking out loud" }])).toBeNull();
+  });
+  it("returns null when there is nothing to read", () => {
+    expect(replyText("")).toBeNull();
+    expect(replyText(undefined)).toBeNull();
+    expect(replyText({ text: answer })).toBeNull();
+  });
+  it("describes a bad reply without its words", () => {
+    expect(replyShape('```json\n{"area":"Shop')).toEqual({ chars: 21, startsWithBrace: false, endsWithBrace: false, codeFence: true });
   });
 });
