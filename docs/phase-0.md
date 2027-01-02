@@ -15,8 +15,8 @@ who ran it, and when. Only the people listed in `phase0_operators` can run a che
 | 4 | A Teams message reaches the app through the relay, and the app replies in the same chat | A person messages the app in Teams. The relay checks Microsoft's token and the tenant, queues the message, and passes it to the app, which replies in the same chat and records the result | Built. Waiting on Azure and Teams setup |
 | 5 | The app posts a test alert to a group chat without a person's account | The app is added to the test chat, then posts with its own identity | Built. Waiting on Azure and Teams setup |
 | 6 | One NinjaOne Docs article and one ticket attachment download through the API | Signs in with the read-only client and downloads both paths. If either fails, the fallback is recorded here | Built. Waiting on NinjaOne client and the two API paths |
-| 7 | A model endpoint in East US returns valid JSON for ten sample emails | Sends the ten emails in `samples/emails` with the app's own identity and checks each reply against the fixed format and the allowed areas and priorities | Built. Endpoint chosen (setup item 4). Not yet run on the test target |
-| 8 | Two running copies of the app process 100 queued jobs, each exactly once | Local proof: two worker processes, 100 jobs, the lease holder stopped part way through. Repeated on Lakebase with two copies running | Proven locally. Lakebase run waits on check 1 |
+| 7 | A model endpoint in East US returns valid JSON for ten sample emails | Sends the ten emails in `samples/emails` with the app's own identity and checks each reply against the fixed format and the allowed areas and priorities | **Failed** on the first run, January 2, 2027, 10:55 AM Eastern: 9 of 10 valid. Fix made, rerun pending. See the note below the results |
+| 8 | Two running copies of the app process 100 queued jobs, each exactly once | Local proof: two worker processes, 100 jobs, the lease holder stopped part way through. Repeated on Lakebase with two copies running | Proven locally. On Lakebase, January 2, 2027, 10:56 AM Eastern: 100 jobs, 100 effects, no duplicates, no retries, but with one copy of the app running. The two-copy run on Lakebase is still needed |
 
 ## Results so far
 
@@ -84,6 +84,15 @@ The test target first deploys with the mail secret only. Teams and NinjaOne sett
 First deploy: January 2, 2027, by Dave Christy with `databricks bundle deploy` and `databricks bundle run tech_crew`.
 App `swim-usa-tech-crew-test` at `https://swim-usa-tech-crew-test-4067540067618844.4.azure.databricksapps.com`.
 Checks 1, 2, and 3 passed on it. Email access and Lakebase both work, so the Phase 0 stop point is cleared.
+
+Check 7, first run on the test target: nine replies were valid and sensible, including the email that tried to give the
+model instructions (filed as FileCloud, Medium) and the one with a password (IT Security, High, sensitive). Replies took
+1.2 to 2.3 seconds. Sample `s10` came back as invalid JSON. Sent again by hand, the same request returned a list of two
+parts, a reasoning part and a text part holding correct JSON, and used 256 of the 300 tokens allowed. The likely cause is
+that the model reasons before harder emails and the reasoning used up the token limit, cutting the answer short. This is
+likely, not confirmed, because the app does not store reply text. The fix reads only the text parts of a reply, raises the
+limit to 2,000 tokens, reports a cut-off reply as such, and records the shape of any bad reply without its words.
+For Phase 2: reasoning adds cost and time per email, so measure it when the model is chosen.
 
 To do before launch (Phase 4): the project keeps 7 days of restore history. Raise it to 30 days (SR-6).
 
