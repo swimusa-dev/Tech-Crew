@@ -74,6 +74,7 @@ secret scope with `databricks secrets put-secret`, which prompts for the value.
 | 2. Lakebase project | Done. Project `swim-usa-tech-crew`, Postgres 18, 0.5 to 1 CU. Branches `production` (default) and `test` (no expiry). Test database `databricks-postgres`, read-write endpoint `primary` | January 2, 2027 |
 | 3. Secret scope | Done. `swim-usa-tech-crew-test` exists and is empty | January 2, 2027 |
 | 4. Model endpoint | Done. `databricks-claude-haiku-5-5` returned one valid JSON object for a test email once `temperature` was removed. The endpoint is routed globally (its error named `global.anthropic.claude-haiku-5-5`). Dave Christy accepted this: Anthropic models may be routed globally, and open-source models must be US-hosted | January 2, 2027 |
+| 6. Test mailboxes | Done. Shared mailboxes `techcrew-test-a@swimusa.com` and `techcrew-test-b@swimusa.com`, both tagged `TechCrewTest` in custom attribute 9 (empty before this). The mailbox the app must not reach is `dchristy@swimusa.com`. Done before item 5 because the access scope needs the mailboxes to exist | January 2, 2027 |
 
 To do before launch (Phase 4): the project keeps 7 days of restore history. Raise it to 30 days (SR-6).
 

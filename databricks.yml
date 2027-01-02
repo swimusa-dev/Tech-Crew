@@ -105,6 +105,9 @@ targets:
       lakebase_branch: projects/swim-usa-tech-crew/branches/test
       lakebase_database: projects/swim-usa-tech-crew/branches/test/databases/databricks-postgres
       model_endpoint: databricks-claude-haiku-5-5
+      test_mailbox_a: techcrew-test-a@swimusa.com
+      test_mailbox_b: techcrew-test-b@swimusa.com
+      denied_mailbox: dchristy@swimusa.com
     workspace:
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
   # The production target is added in Phase 4. Phase 0 to 3 deploy to test only.
